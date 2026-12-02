@@ -18,20 +18,66 @@ Other files for the team:
 
 ---
 
-## Live demo (Galavate Innovation Challenge 2026)
+## For the judges: try the app in 5 minutes
 
-**Live site:** <https://stinablisdemo.pythonanywhere.com/>
+You do **not** need to install anything. The app is already running on the internet.
 
-| Username | Role | Password |
-|---|---|---|
-| `admin` | Admin | `stinablis2026` |
-| `employee` | Employee | `stinablis2026` |
+**What is it?** Stinablis is a 3D printing company in Kuching. This website helps its staff keep track of
+filament, resin and other materials, warns them *before* something runs out, and shows which supplier can
+deliver fastest. Staff log in, and what they can do depends on their job (Admin or Employee).
 
-These are **public presentation accounts** (the password is written in this public repository; guide rule C6,
-second exception). They are for the demo only: **switch them off or change the password before the site is
-ever used with real company data** (`python app/setup_database.py demo-users-off`, or
-`python app/auth.py set-password admin`). The live site holds invented sample data, not real Stinablis stock.
-To add these two accounts to an existing database, see the "Presentation accounts" part of step 4 below.
+### Step 1: Open the website
+
+Go to **<https://stinablisdemo.pythonanywhere.com/>** in any browser (a phone works too).
+If the page is slow to open, wait a few seconds and refresh it.
+
+### Step 2: Log in as the Admin (the boss)
+
+| Username | Password |
+|---|---|
+| `admin` | `stinablis2026` |
+
+Type them in and press **Log in**. You land on the **Home** page.
+
+### Step 3: Look around as the Admin
+
+1. **Home.** Three boxes show how many materials there are in total, how many are **LOW** and how many are
+   **OUT**. Under them, **Notifications** lists what needs attention. Press **Find supplier** on any line to see
+   which suppliers sell it, what it would cost and when it would arrive.
+2. **Materials** (top menu). Find an item with the search box. Filament and resin are at the top, and
+   everything else (screws, magnets, alcohol) is below. Each spool shows how long it has been open, and
+   tells you when it must go in the dryer (the **Mark Dried Today** button). Press **Record used** to take
+   some stock out, or **Quick log** to record several items on one page. Press **More** on a row to see
+   **Edit**, **Edit quantity** (fix a wrong count) and **Remove**.
+3. **Suppliers** (top menu). The shops we buy from, local in Kuching and online. Press a name to see its phone,
+   WhatsApp and email links, and how many days it takes to deliver each material.
+4. **Statistics** (top menu). Use the menu on the left:
+   **Usage per material**, **Days of stock left** (it says **Order now** when stock may run out before a
+   delivery arrives), **Delivery ranking** (pick a material to see who delivers fastest), and
+   **Spending & stock value** (Admin only).
+
+### Step 4: Log in as an Employee (the staff)
+
+Press **Log out** (top right). Then log in again:
+
+| Username | Password |
+|---|---|
+| `employee` | `stinablis2026` |
+
+Now look for what is **missing**. An Employee can still see stock and prices, record stock used and received,
+and mark spools as dried. But there are no **Edit** or **Add material** buttons, no **Users** menu, and on
+**Statistics** there is no **Spending & stock value** and no spreadsheet download. These limits are checked on
+the server, so typing a hidden address (for example `/materials/new`) shows a "no permission" page.
+
+### Good to know
+
+* **The data is made up.** Every material, supplier, phone number and price is sample data for the demo.
+  You can press any button; nothing here is real company stock.
+* **These two logins are public** (the password is written here on purpose). They are only for the demo.
+  Before real use, switch them off with `python app/setup_database.py demo-users-off`, or change the password
+  with `python app/auth.py set-password admin`.
+* **Locked out?** After 5 wrong passwords an account is locked for 15 minutes.
+* **Want to run it on your own computer?** Follow "How to run it" below.
 
 ---
 
@@ -149,6 +195,8 @@ PowerShell window.
 ---
 
 ## The two roles and how to log in
+
+(On the live site the two logins are `admin` and `employee`; see "For the judges" at the top. The names below are the ones a fresh local database gets.)
 
 | Username | Role | Can do |
 |---|---|---|
