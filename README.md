@@ -18,6 +18,69 @@ Other files for the team:
 
 ---
 
+## For the judges: try the app in 5 minutes
+
+You do **not** need to install anything. The app is already running on the internet.
+
+**What is it?** Stinablis is a 3D printing company in Kuching. This website helps its staff keep track of
+filament, resin and other materials, warns them *before* something runs out, and shows which supplier can
+deliver fastest. Staff log in, and what they can do depends on their job (Admin or Employee).
+
+### Step 1: Open the website
+
+Go to **<https://stinablisdemo.pythonanywhere.com/>** in any browser (a phone works too).
+If the page is slow to open, wait a few seconds and refresh it.
+
+### Step 2: Log in as the Admin (the boss)
+
+| Username | Password |
+|---|---|
+| `admin` | `stinablis2026` |
+
+Type them in and press **Log in**. You land on the **Home** page.
+
+### Step 3: Look around as the Admin
+
+1. **Home.** Three boxes show how many materials there are in total, how many are **LOW** and how many are
+   **OUT**. Under them, **Notifications** lists what needs attention. Press **Find supplier** on any line to see
+   which suppliers sell it, what it would cost and when it would arrive.
+2. **Materials** (top menu). Find an item with the search box. Filament and resin are at the top, and
+   everything else (screws, magnets, alcohol) is below. Each spool shows how long it has been open, and
+   tells you when it must go in the dryer (the **Mark Dried Today** button). Press **Record used** to take
+   some stock out, or **Quick log** to record several items on one page. Press **More** on a row to see
+   **Edit**, **Edit quantity** (fix a wrong count) and **Remove**.
+3. **Suppliers** (top menu). The shops we buy from, local in Kuching and online. Press a name to see its phone,
+   WhatsApp and email links, and how many days it takes to deliver each material.
+4. **Statistics** (top menu). Use the menu on the left:
+   **Usage per material**, **Days of stock left** (it says **Order now** when stock may run out before a
+   delivery arrives), **Delivery ranking** (pick a material to see who delivers fastest), and
+   **Spending & stock value** (Admin only).
+
+### Step 4: Log in as an Employee (the staff)
+
+Press **Log out** (top right). Then log in again:
+
+| Username | Password |
+|---|---|
+| `employee` | `stinablis2026` |
+
+Now look for what is **missing**. An Employee can still see stock and prices, record stock used and received,
+and mark spools as dried. But there are no **Edit** or **Add material** buttons, no **Users** menu, and on
+**Statistics** there is no **Spending & stock value** and no spreadsheet download. These limits are checked on
+the server, so typing a hidden address (for example `/materials/new`) shows a "no permission" page.
+
+### Good to know
+
+* **The data is made up.** Every material, supplier, phone number and price is sample data for the demo.
+  You can press any button; nothing here is real company stock.
+* **These two logins are public** (the password is written here on purpose). They are only for the demo.
+  Before real use, switch them off with `python app/setup_database.py demo-users-off`, or change the password
+  with `python app/auth.py set-password admin`.
+* **Locked out?** After 5 wrong passwords an account is locked for 15 minutes.
+* **Want to run it on your own computer?** Follow "How to run it" below.
+
+---
+
 ## How to run it (Windows, PowerShell)
 
 Do these steps once, in order. Run every command from the project folder
@@ -133,6 +196,8 @@ PowerShell window.
 
 ## The two roles and how to log in
 
+(On the live site the two logins are `admin` and `employee`; see "For the judges" at the top. The names below are the ones a fresh local database gets.)
+
 | Username | Role | Can do |
 |---|---|---|
 | `sample_admin` | **Admin** | Everything: add / change / remove materials, suppliers and prices; record stock; see all statistics (including Spending & stock value); download the statistics CSV; manage user accounts on the **Users** screen |
@@ -177,10 +242,10 @@ the internet, so it needs a connection; the other three statistics are plain HTM
 python -m pytest tests
 ```
 
-This takes about a minute. After the group's final merge (2026-11-26) it reported
-**458 passed, 2 skipped, 6 expected failures** (an "expected failure" is a test that describes a
-known bug; see the status log). The tests use a temporary database and never touch
-`data/tracker.db`. [`TESTS.md`](TESTS.md) lists what each test proves. (Re-run it before the demo;
+This takes about three minutes. On `main` at commit `43979c1` (2026-11-27, with pull request #23 merged) it reported
+**711 passed, 2 skipped, 6 expected failures** (not "all tests pass": an "expected failure" is a test that
+describes a known bug, and 2 tests are skipped; see the status log). The tests use a temporary database and
+never touch `data/tracker.db`. [`TESTS.md`](TESTS.md) lists what each test proves. (Re-run it before the demo;
 the numbers change whenever someone adds a test.)
 
 ---
@@ -220,7 +285,7 @@ the numbers change whenever someone adds a test.)
   event is saved each time a "Record used" drops a material from OK to LOW or OUT (the Statistics page
   no longer draws a chart of them).
 
-## Known problems (as of 2026-11-26; see the status log in `CLAUDE.md`)
+## Known problems (as of 2026-11-27; see the status log in `CLAUDE.md`)
 
 * Received lines saved without a total (always the case when an Employee records them) count as MYR 0
   in the money numbers (Spending & stock value and the CSV). Low-stock events
@@ -232,14 +297,13 @@ the numbers change whenever someone adds a test.)
   empty (the other statistics are plain HTML).
 * There is no activity-log screen (F9) and no one-click database backup yet. Every change is still
   written to the activity log table.
-* There is no screen to correct a wrong stock count.
-* **Open phone-test findings (from the status log, not re-tested in a browser by me):**
-  **F-11** the Materials, Suppliers and Supplier pages need sideways scrolling on a phone to see the right
-  columns; **F-12** supplier phone numbers and emails are plain text, not tappable `tel:` / `mailto:` links
-  (I also found no such links in the templates); **F-13** (the "Average delivery time per supplier" chart cut off
-  on phones) was about a chart that has since been replaced by the "Delivery ranking" on the Statistics
-  page; I have not re-checked that page on a phone. Text size and buttons were fine in that test. F-11 and
-  F-12 have no fix logged yet.
+* A wrong stock count is corrected by the Admin with **Edit quantity** (in the row's **More** menu on Materials;
+  it needs a reason and is saved as an ADJUSTED history line). Employees cannot use it (403).
+* **Phone-test findings F-11, F-12 and F-13 are fixed** (details in the status log): on a screen 640 px or
+  narrower the Materials, Suppliers, supplier and Find supplier tables become one card per row; supplier phone
+  numbers and emails are tap-to-call (`tel:`), WhatsApp (`wa.me`) and `mailto:` links (since 2026-11-27); and the old
+  delivery-time chart was replaced by the Delivery ranking. Still open: between 641 and 720 px the table box
+  itself scrolls sideways (the theme's old 880 px table minimum); no button is cut off there.
 * Six automatic tests are marked "expected failure" because they describe known bugs found by
   Agent F (see the status log).
 
